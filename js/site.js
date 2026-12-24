@@ -180,6 +180,11 @@
     const show = frames(p1); show(0); let tick = 0, n = 0;
     job(p1, dt => { if (calm) return; tick += dt; if (tick > 3400) { tick = 0; n = (n + 1) % 10; show(n); } });
   }
+  $$('.duo .fade').forEach(p3 => {
+    const fs = $$('.f', p3); let tick = 0, n = 0;
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { fs.forEach(f => { if (f.dataset.src) f.src = f.dataset.src; }); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(p3);
+    job(p3, dt => { if (calm) return; tick += dt; if (tick < 4600) return; tick = 0; const m = (n + 1) % fs.length; if (!fs[m].src || !fs[m].complete) return; fs[n].classList.remove('on'); fs[n = m].classList.add('on'); });
+  });
   const reel = $('.reel');
   if (reel) {
     const show = frames(reel); show(0); let used = false, tick = 0, n = 0;

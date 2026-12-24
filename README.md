@@ -2,7 +2,7 @@
 
 موقع ثابت (HTML + CSS + JavaScript) بدون أي مكتبات أو خطوة بناء. افتح `index.html` أو ارفع المجلد كما هو.
 
-- `index.html` الرئيسية، `work.html` المشاريع، `about.html` عني، `contact.html` تواصل، `toffee-house.html` و`nell-identity.html` صفحات المشاريع
+- `index.html` الرئيسية، `work.html` المشاريع، `about.html` عني، `contact.html` تواصل، `toffee-house.html` و`ur-cookies.html` و`soro.html` و`nell-identity.html` صفحات المشاريع
 - وسائل التواصل: أول سطر في `js/site.js` داخل `CONTACT`. الخانة الفارغة لا تظهر في الموقع
 - الألوان: أول `css/site.css` (النهار في `:root` والليل في `[data-light=off]`)، وألوان المشهد ثلاثي الأبعاد في `PAL` داخل `js/scene.js`
 - النص الإنجليزي لكل عنصر في الخاصية `data-en`
