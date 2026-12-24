@@ -55,7 +55,7 @@
     let cur = toned[0];
     for (const s of toned) { const r = s.getBoundingClientRect(); if (r.top <= 34 && r.bottom > 34) cur = s; }
     if (cur) top.style.color = menuOpen ? '#B7D1EA' : cur.dataset.tone;
-    top.classList.toggle('bare', !menuOpen && !!$('.hero') && scrollY < innerHeight * 1.5);
+    top.classList.toggle('bare', !menuOpen && !!$('.hero') && scrollY < innerHeight * .75);
   };
   addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone);
 
@@ -116,38 +116,41 @@
     $$('.studies header, .strip, .svc > h2, .svc > p, .find h2, .values .tx, .duo .tag, .brief p, .play h2, .play > p, .hello h1, .go, .show h1').forEach(e => { e.classList.add('rise'); io2.observe(e); });
   }
 
-  /* ---- a scene you light by moving ---- */
-  const lightBy = (scene, box) => {
-    let idle = 1e4;
-    const go = e => { if (scene.zoom > .3) return; const w = scene.world(e.clientX, e.clientY); scene.aim = [clamp(w[0], -5.2, 5.2) * .92, clamp(w[1], -3.4, 3.4)]; idle = 0; };
+  /* ---- reeded glass: the ribs under the pointer turn clear; left alone, a clear band drifts by itself ---- */
+  const lens = (glass, box) => {
+    let idle = 1e4, to = .5;
+    const go = e => { const r = box.getBoundingClientRect(); to = (e.clientX - r.left) / r.width; idle = 0; };
     box.addEventListener('pointermove', go, { passive: true }); box.addEventListener('pointerdown', go, { passive: true });
-    return (dt, now) => { idle += dt; if (idle > 3500 && !calm) scene.aim = [Math.cos(now / 3600) * -3.6, 1.7 + Math.sin(now / 2500) * 1.1]; scene.night += ((scene.inverse ? !night : night) - scene.night) * (1 - Math.exp(-dt / 240)); };
+    addEventListener('resize', () => glass.resize());
+    glass.all = calm; glass.on = 1; glass.night = night ? 1 : 0;
+    return (dt, now) => {
+      idle += dt; if (idle > 2600) to = .5 + Math.sin(now / 3400) * .34;
+      glass.x += (to - glass.x) * (1 - Math.exp(-dt / (idle > 2600 ? 700 : 110)));
+      glass.night += ((night ? 1 : 0) - glass.night) * (1 - Math.exp(-dt / 240));
+    };
   };
 
-  /* ---- hero: written in the dark, then the window opens ---- */
+  /* ---- hero: real pictures behind the glass; the ribs close as you leave ---- */
   const hero = $('.hero');
   if (hero) {
-    const cv = $('canvas', hero), words = $('.words', hero), hint = $('.hint', hero);
-    let scene;
-    try { scene = new NellScene(cv); } catch (e) { cv.remove(); hero.classList.add('lit'); console.warn('Scene off:', e.message); }
-    if (scene) {
-      $('.flat', hero).remove(); cv.classList.add('on');
-      const stir = lightBy(scene, $('.pin', hero)), s = smooth();
-      let ready = false, t = calm || scrollY > innerHeight * .4 ? 1e5 : -250, moved = 0;
-      scene.night = night ? 1 : 0;
-      addEventListener('resize', () => scene.resize());
-      hero.addEventListener('pointermove', e => { if (touch) return; moved += Math.abs(e.movementX) + Math.abs(e.movementY); hint.style.transform = `translate(${clamp(e.clientX + 22, 0, innerWidth - 190)}px, ${e.clientY + 18}px)`; hint.classList.toggle('on', ready && !calm && moved < 1800 && scrollY < 40); }, { passive: true });
-      job(hero, (dt, now) => {
-        t += Math.min(dt, 100);
-        scene.write = clamp(t / 2300); scene.write = scene.write < 1 ? ease(scene.write) * .999 : 1;
-        const o = part(t, 2050, 3700); scene.sun = 1 - Math.pow(1 - o, 3); scene.rise = Math.max(.001, 1 - Math.pow(1 - part(t, 2200, 4000), 4));
-        if (t > 2900 && !hero.classList.contains('lit')) { hero.classList.add('lit'); ready = true; }
-        const p = s(travel(hero), dt);
-        scene.zoom = ease(part(p, .03, .86)); scene.flat = ease(part(p, .56, .84));
-        words.style.opacity = 1 - part(p, .03, .16); if (p > .04) hint.classList.remove('on');
-        const d = p > .4 ? 'var(--on-mark)' : 'var(--ink)'; if (hero.dataset.tone !== d) { hero.dataset.tone = d; tone(); }
-        stir(dt, now); scene.draw(dt);
-      });
+    const cv = $('canvas', hero), words = $('.words', hero), lit = () => hero.classList.add('lit');
+    const pics = [['light/cherry', .5, 0], ['soro/pair', .72, 0, .12], ['toffee/set-02', .5, .06]].map(([n, x, y, drop]) => ({ src: `assets/img/${n}.jpg`, x, y, drop }));
+    let glass;
+    try { glass = new NellGlass(cv, pics); } catch (e) { cv.remove(); lit(); console.warn('Glass off:', e.message); }
+    if (glass) {
+      const stir = lens(glass, $('.pin', hero)), s = smooth(); let t = calm || scrollY > innerHeight * .4 ? 1e5 : 0, wait = 0, down = null;
+      const next = x => { if (glass.show((glass.now + 1) % pics.length, x)) wait = 0; };
+      glass.load(0).then(() => { cv.classList.add('on'); lit(); job(hero, tick); const rest = () => pics.reduce((q, _, i) => q.then(() => glass.load(i)), Promise.resolve()).catch(() => {}); document.readyState === 'complete' ? rest() : addEventListener('load', rest); }, () => { cv.remove(); lit(); });
+      hero.addEventListener('click', e => next(e.clientX / innerWidth));
+      const tick = (dt, now) => {
+        t += Math.min(dt, 60);
+        const p = s(travel(hero), dt), open = 1 - part(t, 150, 1900);
+        glass.cover = open > 0 ? 'wall' : 'mark'; glass.shut = Math.max(open, part(p, .08, .92));
+        words.style.opacity = 1 - part(p, .03, .3);
+        if (!calm && p < .05 && (wait += dt) > 6500) next(glass.x);
+        const d = p > .72 ? 'var(--on-mark)' : 'var(--ink)'; if (hero.dataset.tone !== d) { hero.dataset.tone = d; tone(); }
+        stir(dt, now); glass.draw(dt);
+      };
     }
   }
 
@@ -258,33 +261,13 @@
     job(det, (dt, now) => { if (calm || now - touched < 2600) return; const r = det.getBoundingClientRect(); if (Math.abs(r.top) > innerHeight * .5) return; const i = Math.floor(now / 520); if (i === step) return; step = i; const ar = img.naturalWidth / img.naturalHeight || 1.35, W = Math.max(r.width, r.height * ar), p = spots[i % spots.length]; at(r.left + (r.width - W) / 2 + p[0] * W, r.bottom - (1 - p[1]) * W / ar); });
   }
 
-  /* ---- closing scene: knock the ball around the letters ---- */
+  /* ---- closing: the mark behind the same glass ---- */
   const close = $('.close');
   if (close) {
-    const cv = $('canvas', close); let sc;
-    const wake = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; wake.disconnect(); try { sc = new NellScene(cv, { lift: .3 }); } catch (x) { cv.remove(); return; } start(); }, { rootMargin: '100% 0px' }); wake.observe(close);
-    const start = () => {
-      sc.inverse = true; sc.night = night ? 0 : 1; const small = innerWidth < 700;
-      const b = sc.ball = { x: sc.hw * .86, y: sc.cy + sc.hh * .1, r: small ? .62 : .42, vx: 0, vy: 0 }, stir = lightBy(sc, close), ask = $('.ask', close); let mp = null, mv = [0, 0], thrown = false;
-      addEventListener('resize', () => sc.resize());
-      const mv_ = e => { const w = sc.world(e.clientX, e.clientY); if (mp) mv = [(w[0] - mp[0]) * .5 + mv[0] * .5, (w[1] - mp[1]) * .5 + mv[1] * .5]; mp = w; };
-      close.addEventListener('pointermove', mv_, { passive: true }); close.addEventListener('pointerdown', e => { mp = null; mv_(e); }, { passive: true }); close.addEventListener('pointerleave', () => mp = null); close.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mp = null; });
-      job(close, (dt, now) => {
-        if (!thrown && close.getBoundingClientRect().top < innerHeight * .35) { thrown = true; b.vx = -.06; b.vy = -.028; }
-        const n = 4, k = Math.min(dt, 40) / 16.7 / n;
-        for (let i = 0; i < n; i++) {
-          if (mp) { const dx = b.x - mp[0], dy = b.y - mp[1], d = Math.hypot(dx, dy) || 1e-3, m = b.r + .1; if (d < m) { const ux = dx / d, uy = dy / d; b.x = mp[0] + ux * m; b.y = mp[1] + uy * m; const p = Math.max(.012, mv[0] * ux + mv[1] * uy) - (b.vx * ux + b.vy * uy); if (p > 0) { b.vx += ux * p; b.vy += uy * p; } } }
-          b.x += b.vx * k; b.y += b.vy * k;
-          const f = sc.f.sample, d = f(b.x, b.y), m = b.r + .02;
-          if (d < m) { const e = .03; let gx = f(b.x + e, b.y) - f(b.x - e, b.y), gy = f(b.x, b.y + e) - f(b.x, b.y - e); const g = Math.hypot(gx, gy) || 1; gx /= g; gy /= g; b.x += gx * (m - d); b.y += gy * (m - d); const vn = b.vx * gx + b.vy * gy; if (vn < 0) { b.vx -= 1.78 * vn * gx; b.vy -= 1.78 * vn * gy; } }
-          const X = sc.hw * .97 - b.r, T = sc.cy + sc.hh * .97 - b.r, B = sc.cy - sc.hh + 2 * sc.hh * (ask.offsetHeight + 34) / close.offsetHeight + b.r;
-          if (Math.abs(b.x) > X) { b.x = Math.sign(b.x) * X; b.vx *= -.8; } if (b.y > T) { b.y = T; b.vy *= -.8; } if (b.y < B) { b.y = B; b.vy *= -.8; }
-        }
-        const sp = Math.hypot(b.vx, b.vy); if (sp > .32) { b.vx *= .32 / sp; b.vy *= .32 / sp; }
-        const fr = Math.pow(.988, dt / 16.7); b.vx *= fr; b.vy *= fr; mv = [mv[0] * .7, mv[1] * .7];
-        stir(dt, now); sc.draw(dt);
-      });
-    };
+    const cv = $('canvas', close), wake = new IntersectionObserver(e => {
+      if (!e[0].isIntersecting) return; wake.disconnect();
+      try { const glass = new NellGlass(cv), stir = lens(glass, close); cv.classList.add('on'); job(close, (dt, now) => { stir(dt, now); glass.draw(dt); }); } catch (x) { cv.remove(); }
+    }, { rootMargin: '100% 0px' }); wake.observe(close);
   }
 
   /* ---- work: four panes, slow dissolves, then one picture ---- */
@@ -314,17 +297,15 @@
     });
   }
 
-  /* ---- about: move the sun, the shadow answers ---- */
+  /* ---- about: your pointer is the light, the shadow answers ---- */
   const sky = $('.sky');
   if (sky) {
-    const disc = $('.disc', sky), cast = $('.cast', sky); let to = null, at = [.2, .4], idle = 1e4;
+    const cast = $('.cast', sky); let to = null, at = [.2, .4], idle = 1e4;
     const go = e => { const r = sky.getBoundingClientRect(); to = [(e.clientX - r.left) / r.width, clamp((e.clientY - r.top) / r.height, .29, .56)]; idle = 0; };
     sky.addEventListener('pointermove', go, { passive: true }); sky.addEventListener('pointerdown', go, { passive: true });
     job(sky, (dt, now) => {
       idle += dt; if (!to || (idle > 3200 && !calm)) { const a = calm ? .8 : now / 5200; to = [.5 + Math.cos(a) * .36, .4 - Math.sin(a) * .1]; }
       const k = 1 - Math.exp(-dt / 420); at[0] += (to[0] - at[0]) * k; at[1] += (to[1] - at[1]) * k;
-      const W = sky.offsetWidth, H = sky.offsetHeight, d = disc.offsetWidth;
-      disc.style.transform = `translate(${at[0] * W - d / 2}px, ${at[1] * H - d / 2}px)`;
       const low = part(at[1], .29, .56), len = .38 + low * .75, slip = clamp((at[0] - .5) * 1.5, -.8, .8);
       cast.style.transform = `matrix(1, 0, ${slip * len}, ${-len}, 0, 0)`;
     });

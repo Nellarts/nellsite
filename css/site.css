@@ -85,12 +85,15 @@ body { font-feature-settings: 'swsh' 1; }
 [data-light=off] .lamp i { background: transparent; }
 
 /* hero */
-.hero { height: 270vh; position: relative; }
+.hero { height: 200vh; position: relative; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.hero .pin { background: var(--shade); transition: background .9s; }
-.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity .5s; }
+.hero .pin { background: var(--wall); cursor: pointer; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
 .hero canvas.on { opacity: 1; }
-.hero .flat { position: absolute; inset: 0; margin: auto; width: 86%; color: var(--mark); }
+.js .hero .cover { opacity: 0; } .js .hero.lit .cover { opacity: 1; }
+.hero .flat { position: absolute; inset: clamp(84px, 13svh, 130px) 0 auto; margin-inline: auto; width: 86%; color: var(--mark); pointer-events: none; }
+.js .hero .flat { clip-path: inset(-5% 100% -5% 0); transition: clip-path 2.4s cubic-bezier(.5, 0, .1, 1) .5s; }
+.js .hero.lit .flat { clip-path: inset(-5% 0 -5% 0); }
 .hero .words { position: absolute; inset: auto var(--pad) calc(var(--pad) * .9); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
 .hero h1 { font-size: clamp(38px, 5vw, 92px); line-height: 1.06; letter-spacing: -.035em; }
 .hero .words p { font-weight: 500; line-height: 1.4; font-size: clamp(13px, 1.1vw, 18px); text-align: end; }
@@ -98,8 +101,6 @@ body { font-feature-settings: 'swsh' 1; }
 .js .hero .line > span { display: block; translate: 0 130%; transition: translate 1.7s var(--cut); }
 .js .hero.lit .line > span { translate: 0 0; }
 .js .hero.lit .line:nth-child(2) > span { transition-delay: .09s; }
-.hint { position: absolute; top: 0; left: 0; z-index: 3; font-weight: 700; font-size: 14px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; }
-.hint.on { opacity: 1; }
 
 /* manifesto */
 .origin { background: var(--mark); color: var(--on-mark); padding: 24vh var(--pad) 34vh; }
@@ -145,9 +146,8 @@ body { font-feature-settings: 'swsh' 1; }
 [dir=ltr] .first strong { line-height: 1; letter-spacing: -.03em; }
 
 /* about: you hold the sun, the name throws the shadow */
-.sky { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--wall); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; --line: 64%; --foot: 1.21em; }
+.sky { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--wall); touch-action: pan-y; user-select: none; -webkit-user-select: none; --line: 64%; --foot: 1.21em; }
 .sky .floor { position: absolute; inset: var(--line) 0 0; background: color-mix(in srgb, var(--wall) 45%, var(--paper)); }
-.sky .disc { position: absolute; left: 0; top: 0; width: clamp(64px, 7.4vw, 130px); aspect-ratio: 1; border-radius: 50%; background: var(--mark); will-change: transform; }
 .play { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; background: #B7D1EA; color: #301728; padding: clamp(84px, 14vh, 140px) var(--pad) 0; }
 .play h2 { font-size: clamp(38px, 5vw, 92px); }
 .pit { position: absolute; inset: 0; direction: ltr; }
@@ -230,7 +230,7 @@ body { font-feature-settings: 'swsh' 1; }
 @media (hover: hover) { .values article:hover { flex-grow: 1.9; } }
 
 /* close */
-.close { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #1D0C17; color: var(--on-deep); }
+.close { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: var(--deep); color: var(--on-deep); }
 .close canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .close .ask { position: absolute; inset: auto var(--pad) var(--pad); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; pointer-events: none; }
 .close a { pointer-events: auto; }
