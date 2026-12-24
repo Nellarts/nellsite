@@ -40,6 +40,9 @@ body { font-feature-settings: 'swsh' 1; }
 .skip { position: fixed; z-index: 100; inset-block-start: -60px; inset-inline-start: 12px; background: var(--ink); color: var(--wall); padding: 8px 16px; }
 .skip:focus { inset-block-start: 12px; }
 .mark { display: block; aspect-ratio: 732.13 / 143.15; background: currentColor; -webkit-mask: url(../assets/nell-logo.svg) center / contain no-repeat; mask: url(../assets/nell-logo.svg) center / contain no-repeat; }
+.silk { display: block; aspect-ratio: 732.13 / 143.15; direction: ltr; }
+.silk svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; pointer-events: none; }
+.silk rect { cursor: grab; touch-action: pan-y; } .silk.held rect { cursor: grabbing; }
 .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .link { display: inline-block; font-weight: 500; padding-block: 8px; background: linear-gradient(currentColor 0 0) 0 calc(100% - 6px) / 100% 1px no-repeat; transition: background-size .9s var(--cut); }
 [dir=rtl] .link { background-position-x: 100%; }
@@ -91,9 +94,10 @@ body { font-feature-settings: 'swsh' 1; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
 .hero canvas.on { opacity: 1; }
 .js .hero .cover { opacity: 0; } .js .hero.lit .cover { opacity: 1; }
-.hero .flat { position: absolute; inset: clamp(84px, 13svh, 130px) 0 auto; margin-inline: auto; width: 86%; color: var(--mark); pointer-events: none; }
+.hero .flat { position: absolute; inset: clamp(84px, 13svh, 130px) 0 auto; margin-inline: auto; width: 86%; color: var(--mark); }
 .js .hero .flat { clip-path: inset(-5% 100% -5% 0); transition: clip-path 2.4s cubic-bezier(.5, 0, .1, 1) .5s; }
 .js .hero.lit .flat { clip-path: inset(-5% 0 -5% 0); }
+.js .hero.lit .flat.free { clip-path: none; transition: none; }
 .hero .words { position: absolute; inset: auto var(--pad) calc(var(--pad) * .9); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
 .hero h1 { font-size: clamp(38px, 5vw, 92px); line-height: 1.06; letter-spacing: -.035em; }
 .hero .words p { font-weight: 500; line-height: 1.4; font-size: clamp(13px, 1.1vw, 18px); text-align: end; }
@@ -231,7 +235,7 @@ body { font-feature-settings: 'swsh' 1; }
 
 /* close */
 .close { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: var(--deep); color: var(--on-deep); }
-.close canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.close .line { position: absolute; left: 19%; right: 19%; top: 37%; translate: 0 -50%; }
 .close .ask { position: absolute; inset: auto var(--pad) var(--pad); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; pointer-events: none; }
 .close a { pointer-events: auto; }
 .close h2 { font-size: clamp(34px, 4.2vw, 78px); }
@@ -331,6 +335,7 @@ body { font-feature-settings: 'swsh' 1; }
   .colours button:first-child { padding-top: 76px; }
   .svc .open > div { grid-template-columns: 1.5fr 1fr; } .svc .open span:nth-child(3) { display: none; }
   .svc .open img { height: 34vh; }
+  .close .line { left: 14%; right: 14%; top: 32%; }
   .close .ask { grid-template-columns: 1fr; gap: 12px; } .close .ways { justify-items: start; }
   .pair, .pair.flip { grid-template-columns: 1fr; } .pair > div { height: 104vw; }
   .full { height: 76svh; }

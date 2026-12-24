@@ -133,7 +133,8 @@
   /* ---- hero: real pictures behind the glass; the ribs close as you leave ---- */
   const hero = $('.hero');
   if (hero) {
-    const cv = $('canvas', hero), words = $('.words', hero), lit = () => hero.classList.add('lit');
+    const cv = $('canvas', hero), words = $('.words', hero), lit = () => { hero.classList.add('lit'); setTimeout(() => flat.classList.add('free'), 3000); }, flat = $('.flat', hero), silk = new NellSilk(flat, $('.pin', hero), calm);
+    job($('.pin', hero), dt => silk.tick(dt));
     const pics = [['light/cherry', .5, 0], ['soro/pair', .72, 0, .12], ['toffee/set-02', .5, .06]].map(([n, x, y, drop]) => ({ src: `assets/img/${n}.jpg`, x, y, drop }));
     let glass;
     try { glass = new NellGlass(cv, pics); } catch (e) { cv.remove(); lit(); console.warn('Glass off:', e.message); }
@@ -261,13 +262,11 @@
     job(det, (dt, now) => { if (calm || now - touched < 2600) return; const r = det.getBoundingClientRect(); if (Math.abs(r.top) > innerHeight * .5) return; const i = Math.floor(now / 520); if (i === step) return; step = i; const ar = img.naturalWidth / img.naturalHeight || 1.35, W = Math.max(r.width, r.height * ar), p = spots[i % spots.length]; at(r.left + (r.width - W) / 2 + p[0] * W, r.bottom - (1 - p[1]) * W / ar); });
   }
 
-  /* ---- closing: the mark behind the same glass ---- */
+  /* ---- closing: the mark arrives drawn out from edge to edge, gathers as you reach it, and stretches in your hand ---- */
   const close = $('.close');
   if (close) {
-    const cv = $('canvas', close), wake = new IntersectionObserver(e => {
-      if (!e[0].isIntersecting) return; wake.disconnect();
-      try { const glass = new NellGlass(cv), stir = lens(glass, close); cv.classList.add('on'); job(close, (dt, now) => { stir(dt, now); glass.draw(dt); }); } catch (x) { cv.remove(); }
-    }, { rootMargin: '100% 0px' }); wake.observe(close);
+    const line = $('.line', close), silk = new NellSilk(line, close, calm);
+    job(close, dt => { const r = line.getBoundingClientRect(), p = part((innerHeight - r.top) / innerHeight, .12, .62); silk.open = calm ? 0 : (1 - p) ** 2; silk.tick(dt); });
   }
 
   /* ---- work: four panes, slow dissolves, then one picture ---- */
